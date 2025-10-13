@@ -1,194 +1,303 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>AI FAQ + Lead Capture</title>
-<style>
-  /* Global */
-  * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin:0; background:#fff; color:#111; }
-  .page { max-width: 900px; margin: 40px auto; padding: 0 16px; }
-  h1 { margin: 0 0 8px; font-weight: 700; }
-  .sub { color:#555; margin-bottom: 24px; }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI FAQ + Lead Capture</title>
+  <meta name="description" content="Plug-and-play AI FAQ chatbot with built‑in lead capture for property sites & SMEs. 14‑day no‑pay guarantee." />
+  <link rel="icon" href="/favicon.ico" />
+  <!-- Social cards -->
+  <meta property="og:title" content="AI FAQ + Lead Capture" />
+  <meta property="og:description" content="Grow enquiries with an on‑site AI assistant. If it doesn’t move the needle in 14 days, you don’t pay." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
 
-  /* Simple buttons (for Plans/CTA) */
-  .btn { display:inline-block; padding:10px 14px; border-radius:10px; border:1px solid #111; text-decoration:none; }
-  .btn.primary { background:#111; color:#fff; }
-  .btn.secondary { background:#fff; color:#111; }
+  <style>
+    /* ---------- Base / Reset ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #ffffff;
+      --text: #0e0e0e;
+      --muted: #666;
+      --brand: #111111;
+      --border: #e6e6e6;
+      --surface: #f7f7f7;
+      --accent: #0b5ed7; /* used for focus ring only */
+      --lead-bg: #fff9e6;
+      --lead-border: #f0c040;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+      --shadow-lg: 0 16px 40px rgba(0,0,0,.18);
+      --radius: 12px;
+    }
 
-  /* Chat launcher + panel */
-  #chatBubble {
-    position: fixed; right: 20px; bottom: 20px; width: 64px; height: 64px;
-    border-radius: 50%; background:#111; color:#fff; display:flex; align-items:center; justify-content:center;
-    cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.2); font-size:24px;
-  }
-  #chatPanel {
-    position: fixed; right: 20px; bottom: 92px; width: 340px; max-height: 70vh; display:none;
-    border:1px solid #e5e5e5; border-radius:16px; background:#fff; box-shadow:0 16px 40px rgba(0,0,0,.18); overflow:hidden;
-  }
-  .chat-header { padding:12px 14px; border-bottom:1px solid #eee; font-weight:600; display:flex; align-items:center; gap:8px;}
-  .pill { font-size:12px; padding:2px 8px; border-radius:999px; background:#e9f5ff; color:#084a8c; }
-  .chat-body { padding: 12px; overflow:auto; height: 360px; }
-  .msg { padding:10px 12px; border-radius:12px; margin: 6px 0; max-width: 85%; line-height:1.3;}
-  .bot { background:#f5f5f5; }
-  .user { background:#e8f0ff; margin-left:auto; }
-  .chat-input { display:flex; gap:8px; padding:10px; border-top:1px solid #eee; }
-  input, button { font: inherit; }
-  .input { flex:1; padding:10px 12px; border:1px solid #ddd; border-radius:10px; }
-  .send { padding:10px 12px; border:1px solid #111; background:#111; color:#fff; border-radius:10px; cursor:pointer; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
 
-  /* Lead capture card */
-  .lead { background:#fff9e6; border:1px dashed #f0c040; }
-  .tiny { font-size:12px; color:#666; margin-top:6px; }
+    a { color: inherit; }
 
-  /* Make the form fit the small panel by stacking fields */
-  .lead .lead-form { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top:8px; }
-  .lead .lead-form input { width: 100%; padding:8px; border:1px solid #ddd; border-radius:8px; }
-  .lead .lead-form button { padding:8px 10px; border:1px solid #111; background:#111; color:#fff; border-radius:8px; cursor:pointer; width:auto; }
+    .page { max-width: 900px; margin: 40px auto; padding: 0 16px; }
+    header h1 { margin: 0 0 8px; font-weight: 800; letter-spacing: -.015em; }
+    .sub { color: var(--muted); margin: 8px 0 24px; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--brand);
+      text-decoration: none; font-weight: 600; box-shadow: var(--shadow-sm);
+      transition: transform .08s ease, box-shadow .08s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .btn.primary { background: var(--brand); color: #fff; }
+    .btn.secondary { background: #fff; color: var(--brand); }
+
+    /* ---------- Video ---------- */
+    .video-wrap { position: relative; padding-top: 56.25%; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    /* ---------- Plans ---------- */
+    .plans { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 12px 0 6px; }
+    .plan {
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; background: #fff;
+    }
+    .plan b { display: block; margin-bottom: 4px; }
+    .fine { font-size: 12px; color: var(--muted); }
+
+    @media (min-width: 720px) {
+      .plans { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* ---------- Chat Widget ---------- */
+    #chatBubble {
+      position: fixed; right: 20px; bottom: 20px; width: 64px; height: 64px;
+      border-radius: 50%; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.2); font-size: 24px;
+    }
+    #chatBubble:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    #chatPanel {
+      position: fixed; right: 20px; bottom: 92px; width: 340px; max-height: 70vh; display: none;
+      border: 1px solid var(--border); border-radius: 16px; background: #fff; box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .chat-header { padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e9f5ff; color: #084a8c; }
+    .chat-body { padding: 12px; overflow: auto; height: 360px; }
+    .msg { padding: 10px 12px; border-radius: 12px; margin: 6px 0; max-width: 85%; line-height: 1.35; }
+    .bot { background: var(--surface); }
+    .user { background: #e8f0ff; margin-left: auto; }
+    .chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+    input, button { font: inherit; }
+    .input { flex: 1; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; }
+    .send { padding: 10px 12px; border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: 10px; cursor: pointer; }
+    .send:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ---------- Lead form inside chat ---------- */
+    .lead { background: var(--lead-bg); border: 1px dashed var(--lead-border); }
+    .tiny { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .lead .lead-form { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    .lead .lead-form input { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px; }
+    .lead .lead-form button { padding: 8px 10px; border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: 8px; cursor: pointer; width: auto; }
+
+    /* ---------- Motion reduction ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none; }
+    }
+
+    /* ---------- Footer ---------- */
+    footer { margin: 48px 0 24px; color: var(--muted); font-size: 12px; text-align: center; }
+    #chatBubble { z-index: 9999; }
+  #chatPanel  { z-index: 9998; }
 </style>
+  <link rel="canonical" href="/" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:image" content="/og.jpg" />
+  <meta name="twitter:image" content="/og.jpg" />
 </head>
 <body>
-  <div class="page">
+  <header class="page" role="banner">
     <h1>AI FAQ + Lead Capture for Property & SME Sites</h1>
-    <div class="sub">Ask a question using the chat bubble. If it doesn’t grow enquiries in 14 days, you don’t pay.</div>
+    <p class="sub">Grow enquiries with an on‑site AI assistant. <strong>14‑day no‑pay guarantee.</strong></p>
+  </header>
 
-    <!-- 2 min demo -->
-    <h3>2 min demo</h3>
-    <div style="position:relative;padding-top:56.25%;border:1px solid #eee;border-radius:12px;overflow:hidden;margin:12px 0;">
-      <iframe
-        src="https://www.youtube-nocookie.com/embed/kuVBbDMGSlE?rel=0"
-        title="AI FAQ + Lead Capture — 60s Demo"
-        allowfullscreen
-        style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;">
-      </iframe>
-    </div>
+  <main class="page" id="main" tabindex="-1">
+    <!-- Demo video -->
+    <section aria-labelledby="demo-title">
+      <h2 id="demo-title" style="margin:0 0 8px;">2‑minute demo</h2>
+      <div class="video-wrap" aria-label="Demo video">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/kuVBbDMGSlE?rel=0"
+          title="AI FAQ + Lead Capture — Demo"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          srcdoc="<style>*{padding:0;margin:0}html,body{height:100%}img{width:100%;height:100%;object-fit:cover}</style><a href='https://www.youtube-nocookie.com/embed/kuVBbDMGSlE?autoplay=1&rel=0'><img src='https://i.ytimg.com/vi/kuVBbDMGSlE/hqdefault.jpg' alt='Demo video'></a>">
+        </iframe>
+      </div>
+    </section>
 
     <!-- Plans -->
-    <h3>Plans</h3>
-    <ul>
-      <li><b>Starter (€1,800 one-off):</b> up to 50 pages, email alerts, basic analytics</li>
-      <li><b>Pro (€3,500 one-off):</b> up to 200 pages, tone control, CRM hookup</li>
-      <li><b>Care (€99/mo):</b> updates, monitoring, monthly report</li>
-    </ul>
-    <p style="font-size:12px;color:#666">14-day no-pay guarantee.</p>
+    <section aria-labelledby="plans-title" style="margin-top:24px;">
+      <h2 id="plans-title" style="margin:0 0 8px;">Plans</h2>
+      <div class="plans">
+        <div class="plan">
+          <b>Starter — €1,800 one‑off</b>
+          <div>Up to 50 pages • Email alerts • Basic analytics</div>
+        </div>
+        <div class="plan">
+          <b>Pro — €3,500 one‑off</b>
+          <div>Up to 200 pages • Tone control • CRM hookup</div>
+        </div>
+        <div class="plan">
+          <b>Care — €99 / month</b>
+          <div>Updates • Monitoring • Monthly report</div>
+        </div>
+      </div>
+      <p class="fine">No‑pay guarantee for 14 days.</p>
+    </section>
 
-    <!-- CTA -->
-    <p>
-      <a class="btn primary" href="https://docs.google.com/document/d/112Kwx39NresyzPlv6b98ishhlaoQ42-TrbvGcbZmzI8/edit?usp=sharing" target="_blank" rel="noopener">
-        View the 1-pager
-      </a>
-      <a class="btn secondary" href="https://calendly.com/ocallaghandylan25/30min" target="_blank" rel="noopener">
-        Book a free 15-min audit
-      </a>
-    </p>
-  </div>
+    <!-- Trust strip -->
+    <section aria-label="Trusted by" style="margin-top:16px;">
+      <div class="fine">Trusted by small teams in Dublin & Cork</div>
+      <!-- Add grayscale client logos here when ready -->
+    </section>
+
+    <!-- CTAs -->
+    <section aria-labelledby="cta-title" style="margin-top:8px;">
+      <h2 id="cta-title" class="visually-hidden" style="position:absolute;left:-9999px;">Get started</h2>
+      <p>
+        <a class="btn primary" href="https://docs.google.com/document/d/112Kwx39NresyzPlv6b98ishhlaoQ42-TrbvGcbZmzI8/edit?usp=sharing" target="_blank" rel="noopener">View the 1‑pager</a>
+        $1Book a free 15‑min audit → Get 3 actions$3
+      </p>
+    </section>
+  </main>
 
   <!-- Chat UI -->
-  <div id="chatPanel" role="dialog" aria-label="Site Assistant" aria-modal="false">
+  <div id="chatPanel" role="dialog" aria-label="Site Assistant" aria-modal="false" aria-live="polite">
     <div class="chat-header">
       <div>Site Assistant</div>
-      <div class="pill">Demo</div>
+      <div class="pill" aria-hidden="true">Demo</div>
     </div>
     <div id="chatBody" class="chat-body"></div>
     <div class="chat-input">
-      <input id="q" class="input" placeholder="Ask about rent, deposits, pets, viewings..." aria-label="Your question" />
+      <input id="q" class="input" placeholder="Ask about rent, deposits, pets, viewings…" aria-label="Your question" />
       <button class="send" id="sendBtn" aria-label="Send message">Send</button>
     </div>
   </div>
-  <div id="chatBubble" title="Chat" aria-label="Open chat">💬</div>
+  <button id="chatBubble" title="Open chat" aria-label="Open chat" aria-haspopup="dialog" aria-expanded="false">💬</button>
 
-<script>
-  const API_BASE = ''; // same origin
+  <footer>
+    <span>© <span id="y"></span> AI FAQ + Lead Capture</span>
+  </footer>
 
-  const chatBody = ()=>document.getElementById('chatBody');
+  <script defer>
+    const API_BASE = '';
 
-  function addMsg(text, who='bot', extra=''){
-    const div = document.createElement('div');
-    div.className = `msg ${who} ${extra}`;
-    div.textContent = text;
-    chatBody().appendChild(div);
-    chatBody().scrollTop = chatBody().scrollHeight;
-  }
+    const $ = (sel) => document.querySelector(sel);
+    const chatBodyEl = () => $('#chatBody');
+    const bubble = $('#chatBubble');
+    const panel = $('#chatPanel');
+    const sendBtn = $('#sendBtn');
+    const input = $('#q');
 
-  async function sendLead(name, contact, context){
-    try {
-      const res = await fetch(`${API_BASE}/api/lead`, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ name, contact, context })
-      });
-      if(!res.ok) throw new Error('Lead failed');
-      addMsg('Thanks — we’ll confirm exact details shortly.', 'bot');
-    } catch(e){
-      addMsg('Couldn’t send just now. Email us at: hello@example.com', 'bot');
+    function addMsg(text, who = 'bot', extra = '') {
+      const div = document.createElement('div');
+      div.className = `msg ${who} ${extra}`;
+      div.textContent = text;
+      chatBodyEl().appendChild(div);
+      chatBodyEl().scrollTop = chatBodyEl().scrollHeight;
     }
-  }
 
-  function leadForm(context){
-    const wrap = document.createElement('div');
-    wrap.className = 'msg bot lead';
-    wrap.innerHTML = `
-      <div><b>Want a precise answer for your case?</b><br/>Leave details and we’ll reply fast.</div>
-      <form class="lead-form">
-        <input name="name" placeholder="Your name" required aria-label="Your name">
-        <input name="contact" placeholder="Email or phone" required aria-label="Email or phone">
-        <button>Send</button>
-      </form>
-      <div class="tiny">We only use this to answer your question.</div>
-    `;
-    const form = wrap.querySelector('form');
-    form.addEventListener('submit', (ev)=>{
-      ev.preventDefault();
-      const name = form.name.value.trim();
-      const contact = form.contact.value.trim();
-      if(!name || !contact) return;
-      sendLead(name, contact, context);
-      form.reset();
+    async function sendLead(name, contact, context) {
+      try {
+        const res = await fetch(`${API_BASE}/api/lead`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, contact, context })
+        });
+        if (!res.ok) throw new Error('Lead failed');
+        addMsg('Thanks — we’ll confirm exact details shortly.', 'bot');
+      } catch (e) {
+        addMsg('Couldn’t send just now. Email us at: onlycallo10@gmail.com', 'bot');
+      }
+    }
+
+    function leadForm(context) {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg bot lead';
+      wrap.innerHTML = `
+        <div><b>Want a precise answer for your case?</b><br/>Leave details and we’ll reply fast.</div>
+        <form class="lead-form">
+          <input name="name" placeholder="Your name" required aria-label="Your name">
+          <input name="contact" placeholder="Email or phone" required aria-label="Email or phone">
+          <button>Send</button>
+        </form>
+        <div class="tiny">We only use this to answer your question. <a href="/privacy.html">Privacy</a></div>
+      `;
+      const form = wrap.querySelector('form');
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const name = form.name.value.trim();
+        const contact = form.contact.value.trim();
+        if (!name || !contact) return;
+        sendLead(name, contact, context);
+        form.reset();
+      });
+      chatBodyEl().appendChild(wrap);
+      chatBodyEl().scrollTop = chatBodyEl().scrollHeight;
+    }
+
+    async function ask(q) {
+      addMsg(q, 'user');
+      try {
+        sendBtn.disabled = true;
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: q })
+        });
+        const data = await res.json();
+        addMsg(data.answer || 'Endpoint alive.', 'bot');
+        leadForm(`Question: ${q}`);
+      } catch (e) {
+        addMsg('Server error — try again.', 'bot');
+        leadForm(`Question: ${q}`);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function send() {
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      ask(q);
+    }
+
+    // Bubble toggle + welcome message
+    bubble.addEventListener('click', () => {
+      const open = panel.style.display === 'block';
+      panel.style.display = open ? 'none' : 'block';
+      bubble.setAttribute('aria-expanded', (!open).toString());
+      if (!open && !panel.dataset.welcomed) {
+        addMsg('Hi! Ask me about rent, deposits, pets, viewings, or applications.', 'bot');
+        panel.dataset.welcomed = '1';
+        input.focus();
+      }
     });
-    chatBody().appendChild(wrap);
-    chatBody().scrollTop = chatBody().scrollHeight;
-  }
 
-  async function ask(q){
-    addMsg(q,'user');
-    try {
-      const res = await fetch(`${API_BASE}/api/chat`, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ message: q })
-      });
-      const data = await res.json();
-      addMsg(data.answer || 'Endpoint alive.', 'bot');
-      leadForm(`Question: ${q}`); // show lead capture after each answer
-    } catch(e){
-      addMsg('Server error — try again.', 'bot');
-      leadForm(`Question: ${q}`);
-    }
-  }
+    sendBtn.addEventListener('click', send);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
 
-  function send(){
-    const input = document.getElementById('q');
-    const q = input.value.trim();
-    if(!q) return;
-    input.value = '';
-    ask(q);
-  }
-
-  // Bubble toggle + welcome
-  const panel = document.getElementById('chatPanel');
-  const bubble = document.getElementById('chatBubble');
-  bubble.addEventListener('click', ()=>{
-    const open = panel.style.display === 'block';
-    panel.style.display = open ? 'none' : 'block';
-    if(!open && !panel.dataset.welcomed){
-      addMsg("Hi! Ask me about rent, deposits, pets, viewings, or applications.", 'bot');
-      panel.dataset.welcomed = '1';
-    }
-  });
-
-  document.getElementById('sendBtn').addEventListener('click', send);
-  document.getElementById('q').addEventListener('keydown', (e)=>{ if(e.key==='Enter') send(); });
-</script>
+    // footer year
+    document.getElementById('y').textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
